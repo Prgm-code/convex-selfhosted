@@ -2,10 +2,19 @@
 
 Esta guia te ayudara a desplegar Convex Self-Hosted en Coolify usando Docker Compose.
 
-Hay dos variantes en la raiz del repositorio:
+Variantes disponibles en la raiz del repositorio:
 
-- `docker-compose.coolify.yaml`: recomendada para Coolify con Traefik/proxy, sin publicar puertos en el host.
-- `docker-compose.yaml`: alternativa para Coolify o Docker cuando tambien quieres publicar puertos locales (`3210`, `3211`, `6791` por defecto).
+| Archivo | Base de datos | Puertos en el host |
+|---------|---------------|--------------------|
+| `docker-compose.coolify.yaml` | SQLite o PostgreSQL externa | No (solo Traefik) |
+| `docker-compose.yaml` | SQLite o PostgreSQL externa | Si (`3210`, `3211`, `6791`) |
+| `docker-compose.coolify-postgres.yaml` | PostgreSQL integrada | No (solo Traefik) |
+| `docker-compose.coolify-postgres-ports.yaml` | PostgreSQL integrada | Si (`3210`, `3211`, `6791`) |
+| `docker-compose.coolify-postgres-minio.yaml` | PostgreSQL + MinIO integrados | No (solo Traefik) |
+
+Todas funcionan con Traefik por dominio. Las variantes con puertos ademas publican backend y dashboard en el host; cambialos con `BACKEND_HOST_PORT`, `SITE_PROXY_HOST_PORT` y `DASHBOARD_HOST_PORT`.
+
+**Si el servidor tiene varias instancias de Convex u otras aplicaciones que usan esos puertos, usa una variante sin puertos.** Dos stacks que publican el mismo puerto no pueden arrancar a la vez.
 
 ## Requisitos Previos
 
@@ -29,6 +38,7 @@ Hay dos variantes en la raiz del repositorio:
 - Branch: `main`
 - Compose file recomendado: `docker-compose.coolify.yaml`
 - Compose file alternativo con puertos publicados: `docker-compose.yaml`
+- Con PostgreSQL integrada: `docker-compose.coolify-postgres.yaml` (sin puertos) o `docker-compose.coolify-postgres-ports.yaml` (con puertos)
 
 **Opción B: Compose Manual**
 - Copia el contenido de `docker-compose.coolify.yaml` directamente en Coolify
@@ -75,7 +85,7 @@ Para cada servicio, configura un dominio:
 | backend (site) | 3211 | convex-site.tudominio.com |
 | dashboard | 6791 | convex-dashboard.tudominio.com |
 
-Con `docker-compose.coolify.yaml`, no agregues `ports:` manualmente: Coolify/Traefik debe publicar esos servicios mediante dominios. Con `docker-compose.yaml`, los puertos tambien quedan publicados en el host y puedes cambiarlos con `BACKEND_HOST_PORT`, `SITE_PROXY_HOST_PORT` y `DASHBOARD_HOST_PORT`.
+Con `docker-compose.coolify.yaml`, no agregues `ports:` manualmente: Coolify/Traefik debe publicar esos servicios mediante dominios. Con `docker-compose.yaml` y `docker-compose.coolify-postgres-ports.yaml`, los puertos tambien quedan publicados en el host y puedes cambiarlos con `BACKEND_HOST_PORT`, `SITE_PROXY_HOST_PORT` y `DASHBOARD_HOST_PORT`. PostgreSQL nunca se publica en el host.
 
 En Coolify:
 1. Ve a la configuración del servicio
